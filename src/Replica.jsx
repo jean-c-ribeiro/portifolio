@@ -51,7 +51,7 @@ function SolutionDialog({index,onClose}) {
 export function Replica() {
   const html=portfolioMarkup,error='';
   const [status,setStatus]=useState({frame:1,agents:18,done:0,total:0});
-  const [live,setLive]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).get('view')==='complete');
+  const [live,setLive]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!Number(new URLSearchParams(location.search).get('frame')));
   const [tour,setTour]=useState(false),[speed,setSpeed]=useState(1),[ready,setReady]=useState(false);
   const [layoutVersion,setLayoutVersion]=useState(0);
   const [selected,setSelected]=useState(null);
@@ -62,6 +62,9 @@ export function Replica() {
   useEffect(()=>{
     if(!html)return;let stop=false,cleanup,initialized=false;
     const root=source.current;
+    const play=root.querySelector('.play-build');
+    const canPlay=live&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(play){play.hidden=!canPlay;play.addEventListener('click',replay);}
     function initialize(){
       if(stop||initialized)return;initialized=true;setReady(true);cleanup=prepareLiveInteractions(root,setSelected);
       engine.current=mountReplica({root,overlay:overlay.current,cursors:[...cursorLayer.current.children],report:setStatus,forceFrame:forced,finished:live});
@@ -70,7 +73,7 @@ export function Replica() {
     document.fonts.ready.then(initialize);
     // Resource failures must not leave the preview permanently behind a loading screen.
     readyTimer.current=setTimeout(initialize,3500);
-    return()=>{stop=true;clearTimeout(readyTimer.current);cleanup?.();engine.current?.destroy();engine.current=null;};
+    return()=>{stop=true;play?.removeEventListener('click',replay);clearTimeout(readyTimer.current);cleanup?.();engine.current?.destroy();engine.current=null;};
   },[html,live,forced,layoutVersion]);
   useEffect(()=>{let pending;function resize(){clearTimeout(pending);pending=setTimeout(()=>setLayoutVersion(v=>v+1),150);}addEventListener('resize',resize);document.fonts.addEventListener('loadingdone',resize);return()=>{clearTimeout(pending);removeEventListener('resize',resize);document.fonts.removeEventListener('loadingdone',resize);};},[]);
   useEffect(()=>{if(!tour||live)return;let last,frame;function tick(now){if(last){window.scrollBy({top:(now-last)*.15*speed,behavior:'instant'});}last=now;if(scrollY+innerHeight>=document.documentElement.scrollHeight-2){setTour(false);return;}frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[tour,speed,live]);
@@ -101,7 +104,7 @@ export function Replica() {
     <div ref={cursorLayer} className="trace-cursors" aria-hidden="true">{Array.from({length:30},(_,i)=><div key={i} className="trace-cursor"><Icon /><span className="trace-cross"/><span className="trace-ibeam"/></div>)}</div>
     {!ready&&!error&&<div className="replica-loading"><span className="display">J</span><small>Preparando a construção…</small></div>}
     {error&&<div role="alert" className="replica-error">{error}<button onClick={()=>location.reload()}>Tentar novamente</button></div>}
-    <div className="trace-toolbar" role="region" aria-label="Controles da reconstrução" data-frame={status.frame.toFixed(2)}>
+    <div hidden={live} className="trace-toolbar" role="region" aria-label="Controles da reconstrução" data-frame={status.frame.toFixed(2)}>
       {forced&&<label className="trace-frame-picker">Frame <input type="number" aria-label="Frame de referência" min="1" max="56" step="0.05" value={Number(status.frame.toFixed(2))} onChange={e=>{const f=Number(e.target.value);if(f>=1&&f<=56)engine.current?.render(f);}}/></label>}
       {!live&&<><div className="trace-avatars" aria-hidden="true">{['#a7e6e7','#c7c4f1','#edcbd3','#eee2af','#b6e5ce'].map(c=><i key={c} style={{background:c}}/>)}</div><span className="trace-count">{status.agents} agentes</span><span className="trace-layer-count">{status.done} / {status.total} etapas</span><div className="trace-mini-progress"><i style={{width:`${(status.frame-1)/55*100}%`}}/></div><button className={tour?'trace-tour active':'trace-tour'} onClick={()=>setTour(!tour)}>{tour?'Apresentando':'Apresentar'}</button><button onClick={()=>setSpeed(speed===3?1:speed+1)} aria-label="Velocidade da apresentação">{speed}×</button></>}
       <button disabled={live&&matchMedia('(prefers-reduced-motion: reduce)').matches} onClick={live?replay:finish}>{live?'Rever construção':'Ver site pronto'}</button>

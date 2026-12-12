@@ -78,11 +78,11 @@ export function mountReplica({ root, overlay, cursors, report, forceFrame = null
     let desired = lerp(interval[0],interval[1],local) + (r.left / innerWidth) * .22;
     const chars = (el.textContent || '').trim().length;
     let duration = kind === 'media' ? 1.65 : kind === 'rect' ? 1.1 : clamp(.8 + chars / 95,.9,2.1);
-    if(el.matches('.hero-intro h1,.hero-intro .handwriting')){desired=1.85;duration=.9;}
+    if(el.matches('.opening h1,.hero-intro h1,.hero-intro .handwriting')){desired=1.85;duration=.9;}
     if(el.matches('.hero-role')){desired=2.05;duration=.85;}
     if(el.matches('.hero-description')){desired=2.2;duration=1.1;}
     if(el.matches('.hero-intro .primary-link')){desired=2.2;duration=1.15;}
-    if(el.matches('.hero-portrait img')){desired=2.35;duration=1.35;}
+    if(el.matches('.hero-portrait img,.opening-photo img')){desired=2.35;duration=1.35;}
     if(el.closest('header')&&kind!=='rect'){desired=3.05+(r.left/innerWidth)*.55;duration=.85;}
     const project=el.closest('.project-card');
     if(project){const index=[...root.querySelectorAll('.project-card')].indexOf(project);desired=(kind==='media'?8.8:10.3)+index*.65;duration=kind==='media'?1.55:.85;}
