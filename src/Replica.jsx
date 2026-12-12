@@ -66,7 +66,8 @@ export function Replica() {
       if(stop||initialized)return;initialized=true;setReady(true);cleanup=prepareLiveInteractions(root,setSelected);
       engine.current=mountReplica({root,overlay:overlay.current,cursors:[...cursorLayer.current.children],report:setStatus,forceFrame:forced,finished:live});
     }
-    Promise.allSettled([document.fonts.ready,...[...root.querySelectorAll('img')].map(img=>{img.loading='eager';return img.decode().catch(()=>{});})]).then(initialize);
+    // Image dimensions are reserved in the markup. Keep offscreen images lazy.
+    document.fonts.ready.then(initialize);
     // Resource failures must not leave the preview permanently behind a loading screen.
     readyTimer.current=setTimeout(initialize,3500);
     return()=>{stop=true;clearTimeout(readyTimer.current);cleanup?.();engine.current?.destroy();engine.current=null;};
