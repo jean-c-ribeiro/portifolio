@@ -134,11 +134,11 @@ h1 em { color: var(--lavender); font-style: normal; }
   width: 100%;
   aspect-ratio: 1.78;
   object-fit: cover;
-  border: 1px solid #766397;
-  border-radius: 17px;
-  box-shadow: 0 22px 72px #0805139c, 0 0 0 8px #c1afff0b;
+  border-radius: 20px;
+  box-shadow: 0 24px 65px #08051369;
 }
 figcaption { color: var(--muted); margin-top: 12px; font-size: 12px; }
+.hero-visual figcaption { text-align: right; }
 
 .services { padding-top: 18px; }
 .products { padding-top: 56px; }
