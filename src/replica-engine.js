@@ -51,7 +51,7 @@ export function mountReplica({ root, overlay, cursors, report, forceFrame = null
     camera.splice(camera.findIndex(([f])=>f>=49),camera.length,...contactCamera.map(([f,y])=>[f,clamp(y,0,maxWorld)]));
     for(let i=1;i<camera.length;i++)camera[i][1]=Math.max(camera[i-1][1],camera[i][1]);
   }
-  const windows = [[1.8,4.5],[7.5,14.5],[16,21.5],[23.5,27],[29.5,36.5],[39,44.8],[47,51.3]];
+  const windows = [[1.8,4.5],[7.5,12.5],[13,15.5],[16,21.5],[23.5,27],[29.5,36.5],[39,44.8],[47,51.3]];
   const candidates = new Set();
   const textWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (textWalker.nextNode()) {
